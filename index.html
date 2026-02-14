@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<title>my universe <3</title>
+
+<style>
+body{
+  margin:0;
+  overflow:hidden;
+  background:radial-gradient(circle at center,#060612,#000);
+  font-family:Arial;
+}
+
+#popup{
+  position:fixed;
+  bottom:40px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,.85);
+  color:white;
+  padding:14px 22px;
+  border-radius:14px;
+  display:none;
+  max-width:340px;
+  text-align:center;
+}
+
+h1{
+  position:fixed;
+  width:100%;
+  top:15px;
+  text-align:center;
+  color:white;
+  font-weight:300;
+  letter-spacing:2px;
+}
+</style>
+</head>
+
+<body>
+<h1>my universe <3</h1>
+<div id="popup"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128/examples/js/controls/OrbitControls.js"></script>
+
+<script>
+/////////////////////////////////////////////////
+//  40 LOVE NOTES
+/////////////////////////////////////////////////
+const messages = [
+"https://discord.gift/jccvVTaJQRSUUqX7","somewhere within the Andromeda constellation now lies a star reborn and named after you Hailey in honor of my liking to greek mythology","this is for kimii RIVPKDBVUKFHN8RHUE",
+"this for xoheadache RIMAC4VCMTMMRARC77","hailey you are so much more than i could ever ask for. you have given me everything i could ever dream of and i refuse to settle down comfortably until you're in my arms prettygirl","redeem me on steam CF9FE-5E2NK-5WX8P",
+"redeem me on steam DZTA3-M75IH-VY2V2","whenever im having a bad day instead of listening to music to calm my nerves i search for you. snaps ive heard your voice in. voice notes. your big messages. pictures of you. you are the calm to my lifes eternal hellstorm","i love your cute nerdy brain hailey",
+"meow :3","im so proud of us baby. we've come such a long way in such short time. i cant wait to see everything this world has to offer for us.","i fell in love with your kindness i fell in love with your morals i fell in love with your spirit i fell in love with such a sweet angel whos shown me in time everything always turns out okay. we always bounce back.",
+"i miss you all the time","i love you.",
+"hi if you see this message i send you 100 for snacks and candy okay i love you ok youre so cute and cute and mine forever","I LOVE YOU MOMMY","<3",
+"ive literally never had a boring day with you hailey. everyday feels so special to me.","i cant wait for our future.","you make me so happy and smiley and giggly and cheery and just overall the happiest little boy in the world mommy >.<",
+"you truly are beautiful. im so lucky to have fallen in love with such a delightful goddess like you. it just makes me want to show you how it feels to be worshipped by a man.","i put it on everything i love if it wasnt for you i wouldnt be here anymore","i hate saying goodbye to you. im your little puppy i want to be glued to your side 24/7 and devote my life to you.",
+"you have been with me through my worst and you still stand here to this day loving on me for that hailey i promise to no longer be your enemy. i promise to fight WITH you for everything. always on your side. always being your loyal servant.","i freaking adore all your cute noises and sounds >.<","your beauty is truly indescribable hailey there is not an inch of you i wouldnt kiss a bajillion times",
+"I’d cross galaxies for you","You make me better","IM BUYING YOU FLOWERS.",
+"you always put me on peak. the apple doesnt fall from the tree...pure peak in a woman putting me on such peak.","I cherish you","im YOUR good little boy forever",
+"lets plan a trip someday to go visit cosmic campground just so i can fall in love with the stars reflecting in your perfectly lit brown eyes","it will always be you.","YOU ARE MY FAVORITE HUMAN EMBODIMENT OF PINK",
+"i want us foreverly hailey. i want to show the world the love you have given me. i want to show you off to everyone. i want to show you what forever feels like. i want you. foreverly.","you own me :3","i want all my firsts to be with you. to include starting my familia with you.",
+"all of these are scattered randomly so i really hope this is one of the last few stars you click but i have a question for you i would like to ask myself."
+];
+
+/////////////////////////////////////////////////
+// SETUP
+/////////////////////////////////////////////////
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 4000);
+camera.position.z = 120;
+
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+
+const controls = new THREE.OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+
+/* ⭐ THIS IS THE NEW PART ⭐
+   Limits zoom so you can't escape the galaxy */
+controls.minDistance = 60;
+controls.maxDistance = 350;
+
+const popup = document.getElementById("popup");
+
+/////////////////////////////////////////////////
+// BACKGROUND STARFIELD
+/////////////////////////////////////////////////
+const bgGeo = new THREE.BufferGeometry();
+const count = 9000;
+const pos = [];
+
+for(let i=0;i<count;i++){
+  pos.push((Math.random()-0.5)*2500);
+  pos.push((Math.random()-0.5)*2500);
+  pos.push((Math.random()-0.5)*2500);
+}
+
+bgGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos,3));
+
+const bgMat = new THREE.PointsMaterial({
+  color:0xffffff,
+  size:1,
+  sizeAttenuation:true
+});
+
+const bgStars = new THREE.Points(bgGeo,bgMat);
+scene.add(bgStars);
+
+/////////////////////////////////////////////////
+// CLICKABLE STAR SHAPE
+/////////////////////////////////////////////////
+function makeStarShape(){
+  const shape = new THREE.Shape();
+  shape.moveTo(0,4);
+
+  for(let i=1;i<10;i++){
+    const angle = i*Math.PI/5;
+    const r = i%2===0?4:1.7;
+    shape.lineTo(Math.sin(angle)*r, Math.cos(angle)*r);
+  }
+  return new THREE.ShapeGeometry(shape);
+}
+
+const clickableStars = [];
+const starGeo = makeStarShape();
+
+messages.forEach(msg=>{
+  const mat = new THREE.MeshBasicMaterial({
+    color:0xfff2a8
+  });
+
+  const star = new THREE.Mesh(starGeo,mat);
+
+  star.position.set(
+    (Math.random()-0.5)*600,
+    (Math.random()-0.5)*600,
+    (Math.random()-0.5)*600
+  );
+
+  star.scale.set(2.4,2.4,2.4);
+  star.userData.message = msg;
+
+  scene.add(star);
+  clickableStars.push(star);
+});
+
+/////////////////////////////////////////////////
+// 💖 HEART CONSTELLATION ONLY (no initials)
+/////////////////////////////////////////////////
+function makeHeartStar(x,y,z,color=0xffd6ec,size=1.2){
+  const g = new THREE.SphereGeometry(size,8,8);
+  const m = new THREE.MeshBasicMaterial({color});
+  const s = new THREE.Mesh(g,m);
+  s.position.set(x,y,z);
+  scene.add(s);
+}
+
+for(let t=0;t<Math.PI*2;t+=0.12){
+  const x = 16*Math.pow(Math.sin(t),3);
+  const y = 13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t);
+  makeHeartStar(x*1.8,y*1.8,-120,0xffd6ec,1.2);
+}
+
+/////////////////////////////////////////////////
+// SHOOTING STARS
+/////////////////////////////////////////////////
+function shoot(){
+  const g = new THREE.SphereGeometry(1.5,6,6);
+  const m = new THREE.MeshBasicMaterial({color:0xffffff});
+  const s = new THREE.Mesh(g,m);
+
+  s.position.set(-800,Math.random()*400-200,Math.random()*300-150);
+  scene.add(s);
+
+  const id=setInterval(()=>{
+    s.position.x+=20;
+    s.position.y-=5;
+    if(s.position.x>800){
+      scene.remove(s);
+      clearInterval(id);
+    }
+  },16);
+}
+setInterval(shoot,2500);
+
+/////////////////////////////////////////////////
+// CLICK DETECTION
+/////////////////////////////////////////////////
+const raycaster = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+addEventListener("click",(e)=>{
+  mouse.x=(e.clientX/innerWidth)*2-1;
+  mouse.y=-(e.clientY/innerHeight)*2+1;
+
+  raycaster.setFromCamera(mouse,camera);
+  const hit = raycaster.intersectObjects(clickableStars);
+
+  if(hit.length){
+    popup.innerText = hit[0].object.userData.message;
+    popup.style.display="block";
+  }
+});
+
+/////////////////////////////////////////////////
+// LOOP
+/////////////////////////////////////////////////
+function animate(){
+  requestAnimationFrame(animate);
+  bgStars.rotation.y += 0.0001;
+  controls.update();
+  renderer.render(scene,camera);
+}
+animate();
+
+onresize=()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+};
+</script>
+</body>
+</html>
